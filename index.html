@@ -324,7 +324,7 @@ Quick Markdown thoughts captured from the installed Jotmark app.
         <section class="guide-afterword" aria-label="What happens next">
           <h2>What happens when you open the installed app?</h2>
           <p>
-            On its very first launch, Jotmark asks once for your secret Gist URL and Gist-only token, verifies access, and keeps them solely on your device. Every time you open the installed app after that, your cursor drops straight into a blank Markdown note ready to type and save.
+            On its very first launch, Jotmark asks once for your secret Gist URL and Gist-only token, verifies access, and keeps them solely on your device. Every time you open the installed app after that, your cursor drops straight into a blank Markdown note—and whenever you want, an embedded on-device hybrid model can read your entire Gist into a clustered <code>.GraphML</code> map.
           </p>
         </section>
       </main>
@@ -527,12 +527,20 @@ Quick Markdown thoughts captured from the installed Jotmark app.
                   <line x1="3" y1="18" x2="21" y2="18" />
                 </svg>
               </button>
+              <nav class="section-switcher" aria-label="Workspace sections">
+                <button type="button" id="nav-capture-btn" class="section-btn" aria-pressed="true" data-section="capture">
+                  Capture
+                </button>
+                <button type="button" id="nav-graph-btn" class="section-btn" aria-pressed="false" data-section="graph">
+                  Graph
+                </button>
+              </nav>
               <span id="editor-mode-label" class="mode-badge">Instant Capture</span>
               <span id="sync-status" class="sync-status" aria-live="polite">Synced</span>
             </div>
 
             <div class="topbar-right">
-              <div class="view-switcher" role="group" aria-label="Editor layout">
+              <div id="editor-view-switcher" class="view-switcher" role="group" aria-label="Editor layout">
                 <button type="button" id="view-write-btn" class="view-btn" aria-pressed="true" data-view-mode="write">
                   Write
                 </button>
@@ -639,6 +647,116 @@ Quick Markdown thoughts captured from the installed Jotmark app.
               </div>
             </div>
           </form>
+
+          <!-- Knowledge Graph & .GraphML Section -->
+          <section id="graph-workspace" class="graph-workspace" aria-labelledby="graph-heading" hidden>
+            <div class="graph-header">
+              <div>
+                <h1 id="graph-heading" class="graph-heading">Knowledge Graph</h1>
+                <p class="graph-subtitle">
+                  Reads every Markdown note in your secret Gist top to bottom using an embedded hybrid model (<code>LFM2-350M-Extract</code>, first run downloads &amp; caches ~300 MB) and saves <code>knowledge-graph.graphml</code> back to your Gist.
+                </p>
+              </div>
+              <div class="graph-controls">
+                <span id="graph-engine-badge" class="mode-badge" hidden></span>
+                <button type="button" id="analyze-local-btn" class="btn btn-secondary btn-sm">
+                  Quick Local Scan
+                </button>
+                <button type="button" id="analyze-lfm2-btn" class="btn btn-primary btn-sm">
+                  Analyze with LFM2 Hybrid
+                </button>
+                <button type="button" id="cancel-analyze-btn" class="btn btn-danger-subtle btn-sm" hidden>
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <div id="graph-progress-panel" class="graph-progress-panel" role="status" aria-live="polite" hidden>
+              <div class="graph-progress-row">
+                <strong id="graph-progress-text">Analyzing Gist…</strong>
+                <span id="graph-progress-detail" class="graph-progress-detail"></span>
+              </div>
+              <progress id="graph-progress-bar" max="100" value="0" class="graph-progress-bar"></progress>
+            </div>
+
+            <div id="graph-cluster-bar" class="graph-cluster-bar" aria-label="Filter by cluster" hidden></div>
+
+            <div id="graph-split-grid" class="graph-split-grid">
+              <div id="graph-canvas-card" class="graph-canvas-card">
+                <div class="graph-canvas-toolbar">
+                  <span class="graph-canvas-hint">Drag to pan · Scroll to zoom · Drag nodes · Click node to inspect</span>
+                  <div class="graph-zoom-controls" role="group" aria-label="Graph zoom controls">
+                    <button type="button" id="graph-zoom-out-btn" class="btn btn-subtle btn-sm" aria-label="Zoom out">−</button>
+                    <button type="button" id="graph-zoom-fit-btn" class="btn btn-subtle btn-sm">Fit</button>
+                    <button type="button" id="graph-zoom-in-btn" class="btn btn-subtle btn-sm" aria-label="Zoom in">+</button>
+                  </div>
+                </div>
+
+                <div class="graph-stage">
+                  <svg
+                    id="knowledge-graph-svg"
+                    class="knowledge-graph-svg"
+                    role="img"
+                    aria-label="Interactive clustered knowledge graph parsed from knowledge-graph.graphml"
+                    hidden
+                  ></svg>
+
+                  <div id="graph-empty-state" class="graph-empty-state">
+                    <p class="graph-empty-title">No knowledge graph yet</p>
+                    <p class="graph-empty-copy">
+                      Run <strong>Analyze with LFM2 Hybrid</strong> for on-device hybrid LLM extraction, or <strong>Quick Local Scan</strong> for instant offline clustering.
+                    </p>
+                    <button type="button" id="graph-empty-local-btn" class="btn btn-primary btn-sm">
+                      Run Quick Local Scan
+                    </button>
+                  </div>
+
+                  <aside id="graph-node-inspector" class="graph-node-inspector" aria-label="Selected node details" hidden>
+                    <div class="inspector-header">
+                      <span id="inspector-node-type" class="inspector-type-badge"></span>
+                      <button type="button" id="inspector-close-btn" class="icon-btn" aria-label="Close node details">✕</button>
+                    </div>
+                    <h2 id="inspector-node-title" class="inspector-title"></h2>
+                    <p class="inspector-cluster-row">
+                      <span id="inspector-node-cluster" class="inspector-cluster-badge"></span>
+                    </p>
+                    <p id="inspector-node-summary" class="inspector-summary" hidden></p>
+                    <div class="inspector-links-block">
+                      <span class="field-label">Connections</span>
+                      <ul id="inspector-node-links" class="inspector-links-list"></ul>
+                    </div>
+                    <button type="button" id="inspector-open-note-btn" class="btn btn-primary btn-sm btn-block" hidden>
+                      Open note →
+                    </button>
+                  </aside>
+                </div>
+              </div>
+
+              <div id="graphml-panel" class="graphml-panel">
+                <div class="graphml-header">
+                  <div>
+                    <p class="graphml-filename">knowledge-graph.graphml</p>
+                    <p id="graphml-meta" class="graphml-meta">No .graphml generated yet</p>
+                  </div>
+                  <div class="graphml-actions">
+                    <button type="button" id="toggle-wrap-graphml-btn" class="btn btn-subtle btn-sm" aria-pressed="false">
+                      Wrap
+                    </button>
+                    <button type="button" id="copy-graphml-btn" class="btn btn-subtle btn-sm" disabled>
+                      Copy
+                    </button>
+                    <button type="button" id="download-graphml-btn" class="btn btn-subtle btn-sm" disabled>
+                      Download
+                    </button>
+                    <button type="button" id="save-graphml-btn" class="btn btn-secondary btn-sm" disabled>
+                      Save to Gist
+                    </button>
+                  </div>
+                </div>
+                <pre id="graphml-code" class="graphml-code scroller"><code>&lt;!-- Run an analysis above to generate knowledge-graph.graphml from your secret Gist --&gt;</code></pre>
+              </div>
+            </div>
+          </section>
         </main>
       </div>
 

@@ -1,7 +1,9 @@
 import {
+  GRAPHML_FILENAME,
   GistApiError,
   clearConfig,
   deleteGistFile,
+  extractGraphMLFromGist,
   fetchGist,
   loadConfig,
   loadOfflineQueue,
@@ -15,6 +17,7 @@ import {
   type JotmarkConfig,
   type QueuedCapture,
 } from './gistApi';
+import { initGraphView, type GraphViewController } from './graphView';
 import {
   buildNoteFilename,
   composeMarkdownWithTitle,
@@ -34,6 +37,7 @@ import {
 } from './ui';
 
 type ViewMode = 'write' | 'split' | 'preview';
+type WorkspaceSection = 'capture' | 'graph';
 
 interface GistNote {
   filename: string;
@@ -52,6 +56,7 @@ const CAPTURE_PROMPTS = [
 ];
 
 function isNoteFile(filename: string): boolean {
+  if (filename.toLowerCase() === GRAPHML_FILENAME.toLowerCase()) return false;
   return /\.(md|markdown|txt)$/i.test(filename) || !filename.includes('.');
 }
 
@@ -240,6 +245,7 @@ export function initCaptureApp(): void {
 }
 
 let workspaceInitialized = false;
+let graphController: GraphViewController | null = null;
 
 function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void): void {
   let config: JotmarkConfig = initialConfig;
@@ -254,6 +260,7 @@ function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void):
   let searchQuery = '';
   let activeTag: string | null = null;
   let currentView: ViewMode = 'write';
+  let activeSection: WorkspaceSection = 'capture';
   let isSaving = false;
   let isSyncing = false;
   let previewRenderSeq = 0;
@@ -273,6 +280,11 @@ function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void):
   const openGistLink = document.getElementById('open-gist-link') as HTMLAnchorElement | null;
   const settingsBtn = document.getElementById('settings-btn');
   const shortcutsBtn = document.getElementById('shortcuts-btn');
+
+  const navCaptureBtn = document.getElementById('nav-capture-btn');
+  const navGraphBtn = document.getElementById('nav-graph-btn');
+  const editorViewSwitcher = document.getElementById('editor-view-switcher');
+  const graphWorkspace = document.getElementById('graph-workspace');
 
   const modeLabel = document.getElementById('editor-mode-label');
   const syncStatus = document.getElementById('sync-status');
@@ -369,8 +381,24 @@ function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void):
       btn.setAttribute('aria-pressed', String(btn.dataset.viewMode === mode));
     });
     updateMetaAndPreview();
-    if (mode !== 'preview') {
+    if (mode !== 'preview' && activeSection === 'capture') {
       contentInput?.focus();
+    }
+  };
+
+  const setSection = (section: WorkspaceSection, focusCapture = false) => {
+    activeSection = section;
+    const isGraph = section === 'graph';
+    if (noteForm) noteForm.hidden = isGraph;
+    if (graphWorkspace) graphWorkspace.hidden = !isGraph;
+    if (editorViewSwitcher) editorViewSwitcher.hidden = isGraph;
+    if (modeLabel) modeLabel.hidden = isGraph;
+    navCaptureBtn?.setAttribute('aria-pressed', String(!isGraph));
+    navGraphBtn?.setAttribute('aria-pressed', String(isGraph));
+    if (isGraph) {
+      graphController?.refreshIfLoaded();
+    } else if (focusCapture) {
+      focusEditorInstant();
     }
   };
 
@@ -479,6 +507,7 @@ function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void):
 
       btn.append(titleRow, snippetEl, metaEl);
       btn.addEventListener('click', () => {
+        setSection('capture', false);
         openNote(note);
         setSidebarOpen(false);
       });
@@ -565,6 +594,10 @@ function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void):
     try {
       const gist = await fetchGist(config.gistId, config.token);
       applyGistPayload(gist);
+      const savedGraphMl = await extractGraphMLFromGist(gist);
+      if (savedGraphMl) {
+        graphController?.setGraphMLXml(savedGraphMl, true);
+      }
       setSyncStatus('Synced');
       if (!silent) showToast('Notes refreshed from Gist.');
     } catch (err) {
@@ -747,9 +780,34 @@ function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void):
   }
   if (askOnReturnToggle) askOnReturnToggle.checked = config.askOnReturn;
 
+  // Wire Knowledge Graph controller against the active secret Gist
+  if (!graphController) {
+    graphController = initGraphView({
+      getConfig: () => config,
+      getFallbackNotes: () => notes.map((n) => ({ filename: n.filename, content: n.content })),
+      onOpenNoteByFilename: (filename) => {
+        const match = notes.find((n) => n.filename === filename);
+        if (match) {
+          setSection('capture', false);
+          openNote(match);
+        } else {
+          showToast(`Note "${filename}" is not currently in the synced list.`);
+        }
+      },
+      onGistUpdated: (gist) => {
+        applyGistPayload(gist);
+      },
+    });
+  } else {
+    graphController.updateConfig(config);
+  }
+
   // Bind listeners once (idempotent if user disconnects and reconnects)
   if (!workspaceInitialized) {
     workspaceInitialized = true;
+
+    navCaptureBtn?.addEventListener('click', () => setSection('capture', true));
+    navGraphBtn?.addEventListener('click', () => setSection('graph', false));
 
     menuToggleBtn?.addEventListener('click', () => {
       setSidebarOpen(!sidebar?.classList.contains('is-open'));
@@ -757,6 +815,7 @@ function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void):
     sidebarBackdrop?.addEventListener('click', () => setSidebarOpen(false));
 
     newCaptureBtn?.addEventListener('click', () => {
+      setSection('capture', false);
       enterInstantCapture(true);
       setSidebarOpen(false);
     });
@@ -962,6 +1021,7 @@ function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void):
     });
     disconnectBtn?.addEventListener('click', () => {
       clearConfig();
+      graphController?.clear();
       settingsDialog?.close();
       onDisconnect();
       showToast('Disconnected and wiped local token.');
@@ -974,12 +1034,14 @@ function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void):
     // Global keyboard shortcuts
     window.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e') {
+        if (activeSection !== 'capture') return;
         e.preventDefault();
         const order: ViewMode[] = window.innerWidth <= 900 ? ['write', 'preview'] : ['write', 'split', 'preview'];
         const next = order[(order.indexOf(currentView) + 1) % order.length];
         setViewMode(next);
       } else if (e.altKey && e.key.toLowerCase() === 'n') {
         e.preventDefault();
+        setSection('capture', false);
         enterInstantCapture(true);
       } else if (
         e.key === '/' &&
@@ -994,16 +1056,18 @@ function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void):
       }
     });
 
-    // Return-to-app instant capture prompt (only when enabled & user has no unsaved edits)
+    // Return-to-app instant capture prompt (only when enabled, in Capture, & no unsaved edits)
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && config.askOnReturn && !hasUnsavedChanges()) {
-        enterInstantCapture(true);
+      if (document.visibilityState === 'visible') {
+        if (activeSection === 'capture' && config.askOnReturn && !hasUnsavedChanges()) {
+          enterInstantCapture(true);
+        }
         void flushOfflineQueue();
         void syncFromGist(true);
       }
     });
     window.addEventListener('pageshow', () => {
-      if (config.askOnReturn && !hasUnsavedChanges()) {
+      if (activeSection === 'capture' && config.askOnReturn && !hasUnsavedChanges()) {
         focusEditorInstant();
       }
     });
@@ -1015,6 +1079,7 @@ function startWorkspace(initialConfig: JotmarkConfig, onDisconnect: () => void):
 
   // Always launch straight into Instant Capture on open
   renderQueueBanner();
+  setSection('capture', false);
   enterInstantCapture(true);
   void flushOfflineQueue().then(() => syncFromGist(true));
 }

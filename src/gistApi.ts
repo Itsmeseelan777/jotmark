@@ -190,6 +190,46 @@ export async function deleteGistFile(
   return handleResponse(res);
 }
 
+export const GRAPHML_FILENAME = 'knowledge-graph.graphml';
+
+export async function fetchCompleteFileContent(file: GistFilePayload): Promise<string> {
+  if (!file.truncated || !file.raw_url) {
+    return file.content ?? '';
+  }
+  const res = await fetch(file.raw_url, { cache: 'no-store' });
+  if (!res.ok) {
+    return file.content ?? '';
+  }
+  return res.text();
+}
+
+export async function readAllMarkdownNotesInOrder(
+  gist: GistPayload
+): Promise<Array<{ filename: string; content: string }>> {
+  const entries = Object.entries(gist.files ?? {})
+    .filter(([filename, file]) => {
+      if (!file) return false;
+      if (filename.toLowerCase() === GRAPHML_FILENAME.toLowerCase()) return false;
+      return /\.(md|markdown|txt)$/i.test(filename) || !filename.includes('.');
+    })
+    .sort(([a], [b]) => a.localeCompare(b));
+
+  const results: Array<{ filename: string; content: string }> = [];
+  for (const [filename, file] of entries) {
+    if (!file) continue;
+    const content = await fetchCompleteFileContent(file);
+    results.push({ filename, content });
+  }
+  return results;
+}
+
+export async function extractGraphMLFromGist(gist: GistPayload): Promise<string | null> {
+  const file = gist.files?.[GRAPHML_FILENAME];
+  if (!file) return null;
+  const text = await fetchCompleteFileContent(file);
+  return text.trim() ? text : null;
+}
+
 export function loadConfig(): JotmarkConfig | null {
   try {
     const raw = localStorage.getItem(CONFIG_KEY);
