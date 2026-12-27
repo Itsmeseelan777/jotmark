@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const saved = localStorage.getItem('color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (_err) {
+        // Ignore storage errors in restricted browsing contexts
+      }
+    </script>
+    <title>Jotmark — Instant Markdown Capture for Secret GitHub Gists</title>
+    <meta
+      name="description"
+      content="Set up a personal secret GitHub Gist and install Jotmark as a local web app that opens straight into Markdown capture every time."
+    />
+    <meta name="theme-color" content="#F8F6F1" id="theme-color-meta" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Jotmark" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Browser Mode: Setup & Install Guide ONLY (no capture or token inputs) -->
+    <div id="guide-root" class="guide-shell" hidden>
+      <header class="guide-header">
+        <div class="brand-lockup">
+          <img src="./favicon.svg" alt="" class="brand-mark" width="28" height="28" />
+          <span class="brand-name">Jotmark</span>
+          <span class="brand-sub">Setup Guide</span>
+        </div>
+        <button
+          type="button"
+          id="guide-theme-toggle"
+          class="icon-btn theme-toggle"
+          data-theme-toggle
+        >
+          <span class="theme-option theme-option-to-dark">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+          <span class="theme-option theme-option-to-light">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+        </button>
+      </header>
+
+      <main class="guide-main">
+        <section class="guide-hero" aria-labelledby="guide-title">
+          <p class="guide-eyebrow">Browser guide · Local app capture</p>
+          <h1 id="guide-title" class="guide-heading">
+            Your private Markdown inbox, backed by GitHub Gist.
+          </h1>
+          <p class="guide-lead">
+            In a regular browser tab, this page acts strictly as your setup guide. Once installed on your phone or computer, Jotmark opens straight into an auto-focused Markdown capture pad connected directly to your own secret Gist.
+          </p>
+
+          <div class="guide-progress" aria-label="Setup progress">
+            <div class="guide-progress-meta">
+              <span id="guide-progress-label">0 of 3 steps ready</span>
+              <span id="guide-progress-hint">Follow the three steps below</span>
+            </div>
+            <div class="guide-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="guide-progress-bar">
+              <div class="guide-progress-fill" id="guide-progress-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <ol class="guide-steps">
+          <!-- Step 1 -->
+          <li class="guide-card" id="guide-step-1">
+            <div class="guide-card-header">
+              <span class="step-index" aria-hidden="true">1</span>
+              <div>
+                <h2 class="guide-card-title">Create your personal secret Gist</h2>
+                <p class="guide-card-subtitle">All your captured notes live as Markdown files inside one secret Gist on your GitHub account.</p>
+              </div>
+            </div>
+
+            <div class="guide-card-body">
+              <ol class="instruction-list">
+                <li>
+                  Open <a href="https://gist.github.com/" target="_blank" rel="noopener noreferrer">gist.github.com</a> while signed in to GitHub.
+                </li>
+                <li>
+                  Set the description to <strong>Jotmark Notebook</strong>.
+                </li>
+                <li>
+                  Name the first file <code>welcome.md</code> and paste a short starter note (optional helper below).
+                </li>
+                <li>
+                  Click the arrow next to the green button and choose <strong>Create secret gist</strong> — avoid making it public.
+                </li>
+                <li>
+                  Copy the new Gist's full URL from your browser address bar so you can paste it into the installed app.
+                </li>
+              </ol>
+
+              <div class="starter-snippet">
+                <div class="starter-snippet-bar">
+                  <span class="starter-snippet-name">welcome.md</span>
+                  <button type="button" id="copy-starter-md-btn" class="btn btn-subtle btn-sm">
+                    Copy starter Markdown
+                  </button>
+                </div>
+                <pre><code id="starter-md-code"># Jotmark Notebook
+
+Quick Markdown thoughts captured from the installed Jotmark app.
+
+- [ ] Add your first instant capture</code></pre>
+              </div>
+
+              <div class="callout callout-note">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 16v-4M12 8h.01" />
+                </svg>
+                <p>
+                  <strong>Good to know:</strong> Secret Gists are unlisted — they don't appear in search or on your profile — but anyone with the exact URL can view them. Use Jotmark for notes and ideas, never passwords or keys.
+                </p>
+              </div>
+            </div>
+
+            <div class="guide-card-footer">
+              <a href="https://gist.github.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                Open gist.github.com
+                <span aria-hidden="true">↗</span>
+              </a>
+              <label class="check-pill" for="check-step-1">
+                <input type="checkbox" id="check-step-1" />
+                <span>I created my secret Gist</span>
+              </label>
+            </div>
+          </li>
+
+          <!-- Step 2 -->
+          <li class="guide-card" id="guide-step-2">
+            <div class="guide-card-header">
+              <span class="step-index" aria-hidden="true">2</span>
+              <div>
+                <h2 class="guide-card-title">Create a Gist-only access token</h2>
+                <p class="guide-card-subtitle">Give your installed local app permission to read and save Gist files — nothing else.</p>
+              </div>
+            </div>
+
+            <div class="guide-card-body">
+              <ol class="instruction-list">
+                <li>
+                  Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Fine-grained token settings</a> on GitHub.
+                </li>
+                <li>
+                  Name it <strong>Jotmark</strong> and pick an expiration window you're comfortable rotating.
+                </li>
+                <li>
+                  Leave <em>Repository access</em> as <strong>No access (public repositories read-only)</strong>.
+                </li>
+                <li>
+                  Expand <strong>Permissions → Account permissions → Gists</strong> and set it to <strong>Read and write</strong>.
+                </li>
+                <li>
+                  Generate the token and copy it somewhere handy for the next step (GitHub only shows it once).
+                </li>
+              </ol>
+
+              <details class="guide-details">
+                <summary>Prefer a Classic token instead?</summary>
+                <p>
+                  If you hit any issue with a fine-grained token on your account, you can use a
+                  <a href="https://github.com/settings/tokens/new?scopes=gist&description=Jotmark" target="_blank" rel="noopener noreferrer">classic token scoped only to <code>gist</code> ↗</a>.
+                  Keep every other checkbox unchecked.
+                </p>
+              </details>
+
+              <div class="callout callout-quiet">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <p>
+                  <strong>Nothing is entered here.</strong> This browser guide never asks for your token or notes. You will paste it directly inside the installed Jotmark app, where it stays stored only on your device.
+                </p>
+              </div>
+            </div>
+
+            <div class="guide-card-footer">
+              <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                Create fine-grained token
+                <span aria-hidden="true">↗</span>
+              </a>
+              <label class="check-pill" for="check-step-2">
+                <input type="checkbox" id="check-step-2" />
+                <span>I have my Gist token ready</span>
+              </label>
+            </div>
+          </li>
+
+          <!-- Step 3 -->
+          <li class="guide-card" id="guide-step-3">
+            <div class="guide-card-header">
+              <span class="step-index" aria-hidden="true">3</span>
+              <div>
+                <h2 class="guide-card-title">Install the local capture app</h2>
+                <p class="guide-card-subtitle">Add Jotmark to your Home Screen or Dock so it launches standalone without browser chrome.</p>
+              </div>
+            </div>
+
+            <div class="guide-card-body">
+              <div id="install-prompt-panel" class="install-native-panel" hidden>
+                <p>Your browser can install Jotmark directly right now:</p>
+                <button type="button" id="install-pwa-btn" class="btn btn-primary">
+                  Install Jotmark app
+                </button>
+              </div>
+
+              <div id="install-success-banner" class="callout callout-success" role="status" hidden>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+                <p>
+                  <strong>Jotmark is installed.</strong> Open it from your Home Screen or Applications menu — it will ask once for your secret Gist and token, then drop straight into Markdown capture on every open.
+                </p>
+              </div>
+
+              <div id="ios-browser-warning" class="callout callout-warn" hidden>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <div>
+                  <p id="ios-browser-warning-text">
+                    On iPhone and iPad, open this page in <strong>Safari</strong> to add Jotmark to your Home Screen.
+                  </p>
+                  <button type="button" id="copy-page-url-btn" class="btn btn-subtle btn-sm">
+                    Copy this link for Safari
+                  </button>
+                </div>
+              </div>
+
+              <div class="platform-tabs" role="tablist" aria-label="Choose your device">
+                <button type="button" role="tab" id="tab-ios" aria-selected="false" aria-controls="panel-ios" data-platform-tab="ios">
+                  iPhone / iPad
+                </button>
+                <button type="button" role="tab" id="tab-android" aria-selected="false" aria-controls="panel-android" data-platform-tab="android">
+                  Android
+                </button>
+                <button type="button" role="tab" id="tab-desktop" aria-selected="true" aria-controls="panel-desktop" data-platform-tab="desktop">
+                  Desktop
+                </button>
+              </div>
+
+              <div id="panel-ios" class="platform-panel" role="tabpanel" aria-labelledby="tab-ios" hidden>
+                <ol class="instruction-list">
+                  <li>Open this URL in <strong>Safari</strong> on iOS or iPadOS.</li>
+                  <li>
+                    Tap the <strong>Share</strong> icon
+                    <span class="inline-key" aria-label="Share icon">
+                      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                        <polyline points="16 6 12 2 8 6" />
+                        <line x1="12" y1="2" x2="12" y2="15" />
+                      </svg>
+                    </span>
+                    in the toolbar.
+                  </li>
+                  <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+                  <li>Confirm <strong>Open as Web App</strong> (if shown), then tap <strong>Add</strong>.</li>
+                  <li>Launch <strong>Jotmark</strong> from your Home Screen icon.</li>
+                </ol>
+              </div>
+
+              <div id="panel-android" class="platform-panel" role="tabpanel" aria-labelledby="tab-android" hidden>
+                <ol class="instruction-list">
+                  <li>Open this URL in <strong>Chrome</strong> (or another Chromium browser).</li>
+                  <li>Tap the <strong>Install Jotmark app</strong> button above if visible, or tap the <strong>⋮ Menu</strong> button.</li>
+                  <li>Choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+                  <li>Confirm installation, then launch <strong>Jotmark</strong> from your app drawer or Home Screen.</li>
+                </ol>
+              </div>
+
+              <div id="panel-desktop" class="platform-panel" role="tabpanel" aria-labelledby="tab-desktop">
+                <ol class="instruction-list">
+                  <li>
+                    <strong>Chrome / Edge / Brave:</strong> Click the <em>Install</em> icon inside the right side of the address bar, or open the browser menu and select <strong>Install Jotmark</strong> (or use the button above).
+                  </li>
+                  <li>
+                    <strong>macOS Safari:</strong> Choose <strong>File → Add to Dock…</strong> from the menu bar, then click <strong>Add</strong>.
+                  </li>
+                  <li>Launch <strong>Jotmark</strong> from your Dock, Applications folder, or Start Menu — it opens straight into capture.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="guide-card-footer">
+              <label class="check-pill" for="check-step-3">
+                <input type="checkbox" id="check-step-3" />
+                <span>I installed Jotmark</span>
+              </label>
+            </div>
+          </li>
+        </ol>
+
+        <section class="guide-afterword" aria-label="What happens next">
+          <h2>What happens when you open the installed app?</h2>
+          <p>
+            On its very first launch, Jotmark asks once for your secret Gist URL and Gist-only token, verifies access, and keeps them solely on your device. Every time you open the installed app after that, your cursor drops straight into a blank Markdown note ready to type and save.
+          </p>
+        </section>
+      </main>
+
+      <footer class="guide-footer">
+        <p>Jotmark · Local capture only — this browser page stores no notes or tokens.</p>
+      </footer>
+    </div>
+
+    <!-- Installed Local App Mode: First-launch Gist connect + Instant Capture Workspace -->
+    <div id="app-root" class="app-root" hidden>
+      <!-- First-launch Gist Connection View -->
+      <section id="connect-view" class="connect-shell" aria-labelledby="connect-title" hidden>
+        <div class="connect-header">
+          <div class="brand-lockup">
+            <img src="./favicon.svg" alt="" class="brand-mark" width="28" height="28" />
+            <span class="brand-name">Jotmark</span>
+          </div>
+          <button
+            type="button"
+            id="connect-theme-toggle"
+            class="icon-btn theme-toggle"
+            data-theme-toggle
+          >
+            <span class="theme-option theme-option-to-dark">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+              </svg>
+              <span class="visually-hidden">Switch to dark theme</span>
+            </span>
+            <span class="theme-option theme-option-to-light">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="visually-hidden">Switch to light theme</span>
+            </span>
+          </button>
+        </div>
+
+        <main class="connect-card">
+          <p class="guide-eyebrow">One-time device setup</p>
+          <h1 id="connect-title" class="connect-heading">Connect your secret Gist</h1>
+          <p class="connect-lead">
+            Paste the secret Gist URL and Gist-only token you created during setup. They stay stored exclusively on this device and are sent directly to GitHub when you capture.
+          </p>
+
+          <form id="connect-gist-form" class="connect-form" novalidate>
+            <div class="field-group">
+              <label for="gist-url-input" class="field-label">Secret Gist URL or ID</label>
+              <input
+                type="text"
+                id="gist-url-input"
+                name="gistUrl"
+                class="text-input"
+                placeholder="https://gist.github.com/you/0123456789abcdef..."
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="gist-token-input" class="field-label">GitHub token (Gists read &amp; write)</label>
+              <div class="input-with-action">
+                <input
+                  type="password"
+                  id="gist-token-input"
+                  name="gistToken"
+                  class="text-input"
+                  placeholder="github_pat_… or ghp_…"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  required
+                />
+                <button
+                  type="button"
+                  id="toggle-token-visibility-btn"
+                  class="btn btn-subtle btn-sm"
+                  aria-pressed="false"
+                  aria-controls="gist-token-input"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <div id="connect-error-banner" class="callout callout-error" role="alert" hidden></div>
+
+            <div id="public-gist-warning" class="callout callout-warn" role="alert" hidden>
+              <div>
+                <p>
+                  <strong>That Gist is public.</strong> Anyone on the internet can discover and read notes saved to it. Create a <em>secret</em> Gist instead for private capture.
+                </p>
+                <div class="callout-actions">
+                  <button type="button" id="public-gist-swap-btn" class="btn btn-secondary btn-sm">
+                    Use a different Gist
+                  </button>
+                  <button type="button" id="public-gist-confirm-btn" class="btn btn-subtle btn-sm">
+                    Connect anyway
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="connect-submit-btn" class="btn btn-primary btn-block">
+              Verify &amp; connect
+            </button>
+          </form>
+
+          <p class="connect-help">
+            Need to create your Gist or token?
+            <a href="https://gist.github.com/" target="_blank" rel="noopener noreferrer">Open Gists ↗</a>
+            ·
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Token settings ↗</a>
+          </p>
+        </main>
+      </section>
+
+      <!-- Instant Capture Workspace -->
+      <div id="capture-workspace" class="workspace-shell" hidden>
+        <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+        <aside id="notes-sidebar" class="notes-sidebar" aria-label="Saved Gist notes">
+          <div class="sidebar-top">
+            <div class="brand-lockup">
+              <img src="./favicon.svg" alt="" class="brand-mark" width="24" height="24" />
+              <span class="brand-name">Jotmark</span>
+            </div>
+            <button type="button" id="new-capture-btn" class="btn btn-primary btn-sm">
+              + Capture
+            </button>
+          </div>
+
+          <div class="sidebar-search">
+            <label for="notes-search" class="visually-hidden">Search notes</label>
+            <input
+              type="search"
+              id="notes-search"
+              class="search-input"
+              placeholder="Search notes… ( / )"
+              autocomplete="off"
+            />
+          </div>
+
+          <div id="tag-filter-bar" class="tag-filter-bar" aria-label="Filter by tag" hidden></div>
+
+          <div id="offline-queue-banner" class="offline-banner" role="status" hidden>
+            <span id="offline-queue-text"></span>
+            <button type="button" id="retry-queue-btn" class="btn btn-subtle btn-sm">Sync</button>
+          </div>
+
+          <div id="notes-list" class="notes-list" role="list" aria-label="Notebook files"></div>
+
+          <div class="sidebar-footer">
+            <button type="button" id="sync-now-btn" class="sidebar-action-btn" title="Refresh notes from Gist">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+              <span>Refresh</span>
+            </button>
+            <a id="open-gist-link" href="https://gist.github.com/" target="_blank" rel="noopener noreferrer" class="sidebar-action-btn">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+              <span>Gist</span>
+            </a>
+            <button type="button" id="settings-btn" class="sidebar-action-btn">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z" />
+              </svg>
+              <span>Settings</span>
+            </button>
+            <button type="button" id="shortcuts-btn" class="sidebar-action-btn" aria-label="Keyboard shortcuts and Markdown help">
+              <span aria-hidden="true">?</span>
+            </button>
+          </div>
+        </aside>
+
+        <main id="workspace-main" class="workspace-main">
+          <header class="workspace-topbar">
+            <div class="topbar-left">
+              <button
+                type="button"
+                id="menu-toggle-btn"
+                class="icon-btn"
+                aria-label="Toggle notes sidebar"
+                aria-controls="notes-sidebar"
+                aria-expanded="false"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+              </button>
+              <span id="editor-mode-label" class="mode-badge">Instant Capture</span>
+              <span id="sync-status" class="sync-status" aria-live="polite">Synced</span>
+            </div>
+
+            <div class="topbar-right">
+              <div class="view-switcher" role="group" aria-label="Editor layout">
+                <button type="button" id="view-write-btn" class="view-btn" aria-pressed="true" data-view-mode="write">
+                  Write
+                </button>
+                <button type="button" id="view-split-btn" class="view-btn" aria-pressed="false" data-view-mode="split">
+                  Split
+                </button>
+                <button type="button" id="view-preview-btn" class="view-btn" aria-pressed="false" data-view-mode="preview">
+                  Preview
+                </button>
+              </div>
+              <button
+                type="button"
+                id="app-theme-toggle"
+                class="icon-btn theme-toggle"
+                data-theme-toggle
+              >
+                <span class="theme-option theme-option-to-dark">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+                  </svg>
+                  <span class="visually-hidden">Switch to dark theme</span>
+                </span>
+                <span class="theme-option theme-option-to-light">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                  </svg>
+                  <span class="visually-hidden">Switch to light theme</span>
+                </span>
+              </button>
+            </div>
+          </header>
+
+          <form id="note-form" class="note-form" data-view="write" novalidate>
+            <div class="editor-header">
+              <h1 id="capture-heading" class="capture-heading">What's on your mind?</h1>
+              <label for="note-title" class="visually-hidden">Optional note title</label>
+              <input
+                type="text"
+                id="note-title"
+                class="note-title-input"
+                placeholder="Optional title (or inferred from first line)"
+                maxlength="160"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="md-toolbar" role="toolbar" aria-label="Markdown formatting">
+              <button type="button" class="tool-btn" data-md-action="heading" title="Heading">H2</button>
+              <button type="button" class="tool-btn" data-md-action="bold" title="Bold (Cmd/Ctrl+B)"><strong>B</strong></button>
+              <button type="button" class="tool-btn" data-md-action="italic" title="Italic (Cmd/Ctrl+I)"><em>I</em></button>
+              <button type="button" class="tool-btn" data-md-action="checklist" title="Task list">☐</button>
+              <button type="button" class="tool-btn" data-md-action="list" title="Bullet list">•</button>
+              <button type="button" class="tool-btn" data-md-action="code" title="Code block">&lt;/&gt;</button>
+              <button type="button" class="tool-btn" data-md-action="quote" title="Blockquote">“</button>
+              <button type="button" class="tool-btn" data-md-action="link" title="Link">↗</button>
+            </div>
+
+            <div class="editor-panes">
+              <div class="editor-pane-write">
+                <label for="note-content" class="visually-hidden">Markdown note content</label>
+                <textarea
+                  id="note-content"
+                  class="note-textarea"
+                  placeholder="Write in Markdown…&#10;&#10;Use #tags to organize, - [ ] for tasks, and Cmd/Ctrl+Enter to save straight to your secret Gist."
+                  maxlength="50000"
+                  autofocus
+                ></textarea>
+              </div>
+              <article
+                id="note-preview"
+                class="editor-pane-preview md-prose"
+                aria-label="Markdown preview"
+              ></article>
+            </div>
+
+            <p id="capture-error" class="inline-error" role="alert" hidden></p>
+
+            <div class="editor-footer">
+              <div class="editor-meta">
+                <span id="note-stats" class="note-stats">0 words</span>
+                <div id="detected-tags" class="detected-tags" aria-label="Detected tags"></div>
+              </div>
+
+              <div class="editor-actions">
+                <button type="button" id="pin-note-btn" class="btn btn-subtle btn-sm" aria-pressed="false" hidden>
+                  Pin
+                </button>
+                <button type="button" id="copy-note-btn" class="btn btn-subtle btn-sm">
+                  Copy
+                </button>
+                <button type="button" id="export-note-btn" class="btn btn-subtle btn-sm">
+                  .md
+                </button>
+                <button type="button" id="delete-note-btn" class="btn btn-danger-subtle btn-sm" hidden>
+                  Delete
+                </button>
+                <button type="button" id="clear-draft-btn" class="btn btn-subtle btn-sm">
+                  Clear
+                </button>
+                <button type="submit" id="save-note-btn" class="btn btn-primary">
+                  Save to Gist
+                </button>
+              </div>
+            </div>
+          </form>
+        </main>
+      </div>
+
+      <!-- Native Delete Confirmation Dialog -->
+      <dialog id="delete-dialog" class="modal-dialog" aria-labelledby="delete-dialog-title">
+        <h1 id="delete-dialog-title" class="dialog-title">Delete this note?</h1>
+        <p id="delete-dialog-body" class="dialog-body">
+          This removes the Markdown file from your secret GitHub Gist.
+        </p>
+        <form method="dialog" class="dialog-actions">
+          <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+          <button type="submit" value="delete" class="btn btn-danger">Delete</button>
+        </form>
+      </dialog>
+
+      <!-- Settings Dialog -->
+      <dialog id="settings-dialog" class="modal-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+        <div class="dialog-header">
+          <h1 id="settings-dialog-title" class="dialog-title">Notebook Settings</h1>
+          <button type="button" class="icon-btn" id="close-settings-btn" aria-label="Close settings">✕</button>
+        </div>
+
+        <div class="dialog-section">
+          <p class="field-label">Connected Gist</p>
+          <p class="settings-gist-row">
+            <code id="settings-gist-id"></code>
+            <span id="settings-gist-visibility" class="visibility-badge"></span>
+          </p>
+        </div>
+
+        <div class="dialog-section">
+          <label class="toggle-row" for="ask-on-return-toggle">
+            <span>
+              <strong>Prompt for fresh input on return</strong>
+              <span class="toggle-hint">When you switch back to Jotmark with no unsaved edits, jump straight into a new capture.</span>
+            </span>
+            <input type="checkbox" id="ask-on-return-toggle" checked />
+          </label>
+        </div>
+
+        <div class="dialog-section dialog-danger-zone">
+          <p class="field-label">Device Credentials</p>
+          <p class="toggle-hint">
+            Removes the saved Gist ID and token from this device only. Your Gist on GitHub stays untouched.
+          </p>
+          <button type="button" id="disconnect-gist-btn" class="btn btn-danger-subtle">
+            Disconnect &amp; wipe local token
+          </button>
+        </div>
+
+        <form method="dialog" class="dialog-actions">
+          <button type="submit" value="close" class="btn btn-secondary">Done</button>
+        </form>
+      </dialog>
+
+      <!-- Keyboard Shortcuts & Markdown Guide Dialog -->
+      <dialog id="shortcuts-dialog" class="modal-dialog" closedby="any" aria-labelledby="shortcuts-dialog-title">
+        <div class="dialog-header">
+          <h1 id="shortcuts-dialog-title" class="dialog-title">Shortcuts &amp; Markdown</h1>
+          <button type="button" class="icon-btn" id="close-shortcuts-btn" aria-label="Close shortcuts">✕</button>
+        </div>
+
+        <dl class="shortcuts-list">
+          <div>
+            <dt><kbd>Cmd/Ctrl</kbd> + <kbd>Enter</kbd></dt>
+            <dd>Save note to secret Gist</dd>
+          </div>
+          <div>
+            <dt><kbd>Cmd/Ctrl</kbd> + <kbd>E</kbd></dt>
+            <dd>Cycle Write / Split / Preview</dd>
+          </div>
+          <div>
+            <dt><kbd>Alt</kbd> + <kbd>N</kbd></dt>
+            <dd>Start a fresh instant capture</dd>
+          </div>
+          <div>
+            <dt><kbd>/</kbd></dt>
+            <dd>Focus note search (outside editor)</dd>
+          </div>
+          <div>
+            <dt><code>- [ ] Task</code></dt>
+            <dd>Interactive checklist in preview</dd>
+          </div>
+          <div>
+            <dt><code>#tag</code></dt>
+            <dd>Auto-detected filter chip</dd>
+          </div>
+        </dl>
+
+        <form method="dialog" class="dialog-actions">
+          <button type="submit" value="close" class="btn btn-secondary" autofocus>Close</button>
+        </form>
+      </dialog>
+    </div>
+
+    <!-- Accessible Notification Region (Top Layer manual popovers) -->
+    <div id="toast-region" class="toast-region" role="region" aria-label="Notifications"></div>
+    <p class="visually-hidden">Screen reader announcements</p>
+    <div id="sr-live-region" class="visually-hidden" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
